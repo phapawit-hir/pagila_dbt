@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: dim_example
+    description: "Example dimension — one row per example entity."
+    columns:
+      - name: example_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: example_name
+        tests:
+          - not_null
+
+  - name: fct_example
+    description: "Example fact — one row per example event. Grain documented in the SQL file."
+    columns:
+      - name: example_id
+        description: "FK to dim_example."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_example')
+              field: example_id
+      - name: amount
+        tests:
+          - not_null
+      - name: amount_bucket
+        tests:
+          - accepted_values:
+              values: ['low', 'mid', 'high']
+      - name: created_at
+        tests:
+          - not_null

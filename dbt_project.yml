@@ -1,0 +1,63 @@
+# Tenant-agnostic template. After forking, rename `tenant_template` to your
+# tenant slug (e.g. `acme`) — must match both `name:` and the key under `models:`.
+name: 'tenant_template'
+version: '1.0.0'
+config-version: 2
+
+# This is the *dbt* profile name in profiles.yml. Keep it as `tenant_template`
+# (or rename consistently per fork). It is NOT the database schema.
+profile: 'tenant_template'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+# How schema names resolve (uses dbt default — we do NOT override generate_schema_name):
+#   final_schema = "{target.schema}_{+schema}"
+#
+# Example with profiles.yml target `prod` setting `schema: acme`:
+#   models/staging/*  → acme_staging  (+schema: staging)
+#   models/marts/*    → acme_marts    (+schema: marts)
+#   seeds/*           → acme_seeds    (+schema: seeds)
+#   snapshots/*       → acme_snapshots
+#
+# Intermediate has no +schema because it is ephemeral (compiled into consumers,
+# never materialized to the database).
+#
+# In the `dev` target, set `schema: dbt_<yourname>` (e.g. `dbt_phapawit`) and you
+# get `dbt_phapawit_staging`, `dbt_phapawit_marts`, etc. — fully isolated sandbox.
+models:
+  tenant_template:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  tenant_template:
+    +schema: seeds
+
+snapshots:
+  tenant_template:
+    +schema: snapshots
+
+# Tag every model so Airflow can target a subset:
+#   dbt run --select tag:tenant_template
+# After fork-rename this becomes e.g. tag:acme.
+vars:
+  tenant: 'tenant_template'
+
+on-run-start:
+  - "{{ log('Running dbt against ' ~ target.name ~ ' as ' ~ target.user ~ '@' ~ target.host ~ '/' ~ target.dbname, info=True) }}"

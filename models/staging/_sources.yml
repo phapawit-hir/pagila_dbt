@@ -1,0 +1,33 @@
+version: 2
+
+# Replace `<TENANT>_raw` with the real schema (e.g. `mybiz_raw`) when forking.
+# One `tables:` entry per real source table — name = the actual table name.
+sources:
+  - name: raw
+    description: "Raw data loaded by Airflow EL into the tenant's _raw schema."
+    database: postgres
+    schema: <TENANT>_raw
+    # Heads-up if data goes stale; tighten per real ingest cadence.
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+
+    tables:
+      - name: example
+        description: "Example raw table — replace with real source tables."
+        # Disable freshness on the example so `dbt source freshness` does not error.
+        loaded_at_field: null
+        freshness: null
+        columns:
+          - name: id
+            description: "Surrogate id from the source system."
+            tests:
+              - not_null
+              - unique
+          - name: name
+            description: "Human-readable name."
+          - name: amount
+            description: "Numeric amount."
+          - name: created_at
+            description: "Source-system creation timestamp (UTC)."

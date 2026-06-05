@@ -1,0 +1,3 @@
+# Pinned for reproducibility. Bump deliberately per fork; re-run `dbt deps` after.
+dbt-core==1.9.10
+dbt-postgres==1.9.1

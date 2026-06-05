@@ -1,0 +1,17 @@
+version: 2
+
+seeds:
+  - name: example_lookup
+    description: "Example lookup table — tiny static mapping seeded into <tenant>_seeds."
+    config:
+      column_types:
+        code: varchar(8)
+        label: varchar(64)
+    columns:
+      - name: code
+        tests:
+          - not_null
+          - unique
+      - name: label
+        tests:
+          - not_null

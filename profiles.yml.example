@@ -1,0 +1,43 @@
+# Copy to ~/.dbt/profiles.yml (NEVER commit a profiles.yml with real creds).
+# All secrets via env_var — set them in your shell, .envrc, or Airflow connection.
+#
+# Required env vars per target:
+#   dev  → DBT_DEV_USER, DBT_DEV_PASSWORD, DBT_DEV_SCHEMA
+#   prod → TENANT_DBT_USER, TENANT_DBT_PASSWORD
+#
+# The dbt profile key MUST match `profile:` in dbt_project.yml.
+
+tenant_template:
+  target: dev
+
+  outputs:
+    # Local development — your personal sandbox schema.
+    # Schemas will be `<DBT_DEV_SCHEMA>_staging`, `<DBT_DEV_SCHEMA>_marts`, etc.
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'pi5.lan') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_DEV_USER') }}"
+      password: "{{ env_var('DBT_DEV_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DBNAME', 'postgres') }}"
+      schema: "{{ env_var('DBT_DEV_SCHEMA', 'dbt_dev') }}"
+      threads: 4
+      sslmode: "{{ env_var('DBT_SSLMODE', 'prefer') }}"
+      keepalives_idle: 60
+      connect_timeout: 10
+
+    # Production — called from Airflow on Pi 4. The schema here is the *tenant
+    # prefix*; +schema in dbt_project.yml adds the layer suffix.
+    # e.g. schema=acme → acme_staging, acme_marts, acme_seeds, acme_snapshots.
+    prod:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'pi5.lan') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | int }}"
+      user: "{{ env_var('TENANT_DBT_USER') }}"
+      password: "{{ env_var('TENANT_DBT_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DBNAME', 'postgres') }}"
+      schema: "{{ env_var('TENANT_SCHEMA_PREFIX') }}"
+      threads: 4
+      sslmode: "{{ env_var('DBT_SSLMODE', 'prefer') }}"
+      keepalives_idle: 60
+      connect_timeout: 10

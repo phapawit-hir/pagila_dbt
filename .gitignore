@@ -1,0 +1,26 @@
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# profiles — never commit real creds
+profiles.yml
+.dbt/
+
+# env / direnv
+.env
+.env.local
+.envrc.local
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp

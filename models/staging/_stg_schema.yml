@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_example
+    description: "Cleaned, renamed, typed view of raw.example. 1:1 with the source."
+    columns:
+      - name: example_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: example_name
+        description: "Trimmed name."
+        tests:
+          - not_null
+      - name: amount
+        description: "Numeric amount, cast to numeric(18,2)."
+      - name: created_at
+        description: "Source-system created_at, cast to timestamptz."

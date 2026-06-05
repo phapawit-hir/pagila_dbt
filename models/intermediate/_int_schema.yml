@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: int_example_enriched
+    description: "Example intermediate — adds a derived bucket on top of stg_example. Ephemeral."
+    columns:
+      - name: example_id
+        tests:
+          - not_null
+          - unique
+      - name: amount_bucket
+        description: "low (<100) / mid (100–999) / high (>=1000)."
+        tests:
+          - accepted_values:
+              values: ['low', 'mid', 'high']
